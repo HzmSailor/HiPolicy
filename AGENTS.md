@@ -2,34 +2,57 @@
 
 ## Project Structure & Module Organization
 
-This repository contains two Python robotics simulation and policy trees: `RoboTwin-V1/` and `RoboTwin-V2/`. Keep changes scoped to the intended version.
+The open-source implementation lives in `release/HiPolicy/`. Run installation,
+training, and validation commands from that directory unless stated otherwise.
+The historical top-level `RoboTwin-V1/` and `RoboTwin-V2/` trees were removed;
+commit `28c0f8a` retains them for optional source-parity comparisons.
 
-- `envs/`: manipulation tasks, base environments, and shared utilities.
-- `policy/`: diffusion policies; V1 uses `Diffusion-Policy/` and `3D-Diffusion-Policy/`, while V2 uses `DP/` and `DP3/`.
-- `script/`: data conversion, collection, evaluation, and rendering utilities.
-- V1 `task_config/`: task and camera YAML configurations; `files/`: documentation images.
-- V2 `assets/`, `description/`, and `code_gen/`: asset support, task/object descriptions, and task generation.
-- V1 `test_*.py` and each version’s `script/test_render.py`: standalone diagnostics.
+- `policy/diffusion_policy/` and `policy/diffusion_policy_3d/`: shared DP and DP3.
+- `policy/hipolicy_compat/`: benchmark-specific datasets and training loops.
+- `benchmarks/robotwin_v1/` and `benchmarks/robotwin_v2/`: simulation environments,
+  tasks, collection, conversion, and benchmark configuration.
+- `configs/`: active training profiles and historical reference configurations.
+- `execution/`: CLI, paths, checkpoints, and entropy-guided execution.
+- `scripts/`, `tests/`, and `docs/`: setup helpers, CPU checks, and validation records.
+- `licenses/` and `NOTICE.md`: upstream license texts and attribution.
 
 ## Build, Test, and Development Commands
 
-Follow `RoboTwin-V1/INSTALLATION.md` or the setup guidance linked from `RoboTwin-V2/README.md`. Simulation requires compatible GPUs, drivers, dependencies, and downloaded assets. There is no repository-wide build command.
+Follow `release/HiPolicy/README.md`. Use separate environments for RoboTwin V1
+and V2 because their simulator dependencies differ. Simulation requires Linux,
+compatible NVIDIA GPUs and drivers, and separately downloaded assets.
 
-Run commands from the indicated directory:
+From `release/HiPolicy/`:
 
-- V1 `policy/Diffusion-Policy/`: `pip install -e .` installs the policy package for development.
-- V1 root: `bash run_task.sh block_hammer_beat 0` collects demonstrations on GPU 0.
-- V1 `policy/Diffusion-Policy/`: `bash train.sh block_hammer_beat D435 100 0 0` trains with 100 demonstrations and seed 0. Configure its hard-coded `/DATA/...` paths first.
-- V2 root: `bash collect_data.sh beat_block_hammer demo_randomized 0` collects demonstrations after restoring local configuration and assets. This checkout omits `task_config/` and the wrapper’s `script/.update_path.sh` helper.
+- Install the selected `requirements/robotwin_v1.txt` or `robotwin_v2.txt`, then
+  run `python -m pip install -e .`.
+- Run `python scripts/hipolicy.py --help` for collection, conversion, training,
+  evaluation, and rendering options; use `--dry-run` to inspect resolved paths.
+- Run `python -m unittest discover -s tests -p 'test_*.py' -v` in the installed
+  policy environment, and `python scripts/check_computation.py` for source-body
+  fingerprint checks.
+- For optional original/release comparisons, supply a separate historical
+  source snapshot with `--original-root`; see `docs/VALIDATION.md`.
 
 ## Coding Style & Naming Conventions
 
-Use four-space Python indentation and match surrounding formatting. Use `snake_case` for functions, variables, and task modules. Preserve task class names matching their modules: V2 loads them dynamically with `getattr`. Keep YAML keys consistent with their consumers. No shared formatter or linter configuration is present.
+Use four-space Python indentation, `snake_case`, and the surrounding style.
+Preserve dynamically loaded task class names, checkpoint parameter names, and
+benchmark-specific behavior unless the task explicitly authorizes changing them.
+Keep YAML keys consistent with their consumers. Prefer CLI/configuration values
+and paths relative to the release root over machine-specific paths.
 
 ## Testing Guidelines
 
-Tests are standalone Python diagnostics; no centralized test framework or coverage threshold is configured. From V1, run `python test_ddp_quick.py`; from either version, run `python script/test_render.py` for rendering checks. Inspect local paths and GPU requirements first. Name new diagnostics `test_*.py`. For policy changes, record task, seed, configuration, checkpoint, and evaluation results.
+Run checks appropriate to the changed behavior. Distinguish syntax/configuration
+checks and CPU experiments from GPU simulation, real-data training, and paper
+reproduction. Report missing dependencies and hardware limitations accurately.
+For policy changes, record benchmark, policy, task, seed, configuration, and
+checkpoint. Preserve original source manifests as historical provenance records.
 
 ## Commit & Pull Request Guidelines
 
-History contains only `init`, so no established commit convention exists. Use concise imperative subjects naming the affected version or component. PRs should describe behavior changes, reference relevant issues, and report validation commands and hardware limitations. Include images or videos for visual simulation changes. Keep generated datasets, checkpoints, credentials, and machine-specific paths out of commits.
+Use concise imperative subjects describing the final change. PRs should explain
+behavior changes and relevant validation. Preserve unrelated local edits. Keep
+generated datasets, checkpoints, credentials, and machine-specific paths out of
+commits, and retain upstream copyright notices and license texts.

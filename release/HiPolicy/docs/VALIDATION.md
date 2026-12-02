@@ -73,8 +73,11 @@ AdamW state require several GB of memory. The local run used a 16 GiB Mac.
 
 ## Numerical comparison on Linux GPU
 
-Keep the original two source trees in a separate directory. Run each command in
-the matching benchmark environment. The script uses isolated subprocesses so
+Keep the original two source trees in a separate directory. They are no longer
+part of the current checkout; commit `28c0f8a` retains `RoboTwin-V1/` and
+`RoboTwin-V2/` for these optional comparisons. Source-manifest paths refer to
+that historical snapshot. Run each command in the matching benchmark environment.
+The script uses isolated subprocesses so
 the original and release packages cannot shadow each other.
 
 ```bash

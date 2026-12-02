@@ -2,8 +2,10 @@
 
 ## Packaging and paths
 
-- Created a self-contained release directory; the supplied V1/V2 trees are the
-  untouched comparison source. Existing `AGENTS.md` is preserved.
+- Created a self-contained release directory. The historical top-level V1/V2
+  trees were subsequently removed from the current checkout; commit `28c0f8a`
+  retains the untouched comparison source. Repository guidance now points to
+  this release directory.
 - Kept both DP and DP3. Shared each policy package across benchmarks, retaining
   explicit compatibility branches for differing DP computations and buffers.
   Kept each benchmark's original dataset and trainer implementations.
@@ -20,6 +22,8 @@
   channel order and per-benchmark observation/action alignment are unchanged.
 - Retained licenses and reference-only 16D configurations. Ignored generated
   assets, credentials, environments, logs, checkpoints and the paper PDF.
+- Added the upstream Diffusion Policy and 3D Diffusion Policy MIT license texts
+  and copyright notices alongside the retained RoboTwin licenses.
 - Resumption preserves an explicitly selected output directory instead of
   restoring the previous machine's directory. Explicit resume configuration is
   checked before loading training state; optimizer and counter loading is unchanged.
