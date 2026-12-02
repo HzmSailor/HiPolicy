@@ -5,7 +5,6 @@ from sapien.render import clear_cache as sapien_clear_cache
 from sapien.utils.viewer import Viewer
 import numpy as np
 import gymnasium as gym
-import pdb
 import toppra as ta
 import json
 import transforms3d as t3d
@@ -992,13 +991,6 @@ class Base_Task(gym.Env):
                                                                      and contact.bodies[1].entity.name == actor1):
                 return True
         return False
-
-    def get_scene_contact(self):
-        contacts = self.scene.get_contacts()
-        for contact in contacts:
-            pdb.set_trace()
-            print(dir(contact))
-            print(contact.bodies[0].entity.name, contact.bodies[1].entity.name)
 
     def choose_best_pose(self, res_pose, center_pose, arm_tag: ArmTag = None):
         """

@@ -1,6 +1,5 @@
 import sapien.core as sapien
 import numpy as np
-import pdb
 from .planner import MplibPlanner
 import numpy as np
 import toppra as ta

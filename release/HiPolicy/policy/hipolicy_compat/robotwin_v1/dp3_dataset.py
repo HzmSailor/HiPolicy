@@ -8,7 +8,6 @@ from diffusion_policy_3d.common.sampler import (
     SequenceSampler, get_val_mask, downsample_mask)
 from diffusion_policy_3d.model.common.normalizer import LinearNormalizer, SingleFieldLinearNormalizer
 from diffusion_policy_3d.dataset.base_dataset import BaseDataset
-import pdb
 
 class RobotDataset(BaseDataset):
     def __init__(self,
@@ -94,7 +93,3 @@ class RobotDataset(BaseDataset):
         data = self._sample_to_data(sample)
         torch_data = dict_apply(data, torch.from_numpy)
         return torch_data
-
-if __name__ == '__main__':
-    test = RobotDataset('../../data/ctx.zarr')
-    print('ready')

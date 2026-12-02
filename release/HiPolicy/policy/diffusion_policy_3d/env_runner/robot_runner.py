@@ -8,7 +8,6 @@ from diffusion_policy_3d.common.pytorch_util import dict_apply
 from diffusion_policy_3d.env_runner.base_runner import BaseRunner
 import diffusion_policy_3d.common.logger_util as logger_util
 from termcolor import cprint
-import pdb
 from queue import deque
 
 
@@ -113,7 +112,3 @@ class RobotRunner(BaseRunner):
 
     def run(self, policy: BasePolicy):
         pass
-
-if __name__ == '__main__':
-    test = RobotRunner('./')
-    print('ready')

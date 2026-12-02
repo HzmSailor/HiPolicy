@@ -3,7 +3,6 @@ import numpy as np
 import os
 import subprocess
 import pickle
-import pdb
 
 
 def images_to_video(imgs: np.ndarray, out_path: str, fps: float = 30.0, is_rgb: bool = True) -> None:

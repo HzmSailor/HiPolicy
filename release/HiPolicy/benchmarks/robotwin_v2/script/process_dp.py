@@ -1,7 +1,6 @@
 from execution.runtime import conversion_paths
 import pickle, os
 import numpy as np
-import pdb
 from copy import deepcopy
 import zarr
 import shutil

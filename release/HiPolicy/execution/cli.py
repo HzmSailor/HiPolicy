@@ -196,7 +196,7 @@ def main(argv=None):
     sys.path.insert(0, str(p["benchmark_root"]))
     sys.path.insert(0, str(p["benchmark_root"] / "script"))
     if args.command in ("collect", "evaluate", "render"):
-        from test_render import Sapien_TEST
+        from render_check import Sapien_TEST
         # Collection scripts already call this diagnostic in their __main__.
         if args.command != "collect":
             Sapien_TEST()

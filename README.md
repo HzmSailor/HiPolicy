@@ -15,7 +15,7 @@ pretrained checkpoints and the paper PDF are not bundled. Existing trusted
 checkpoints can be supplied for evaluation.
 
 [Setup](#environment-setup) · [Training](#collect-convert-and-train) ·
-[Evaluation](#evaluation-and-entropy-guidance) · [Validation](#validation-and-reproduction) ·
+[Evaluation](#evaluation-and-entropy-guidance) · [Short trial run](#short-trial-run) ·
 [Licenses](#licenses-and-acknowledgments) · [Citation](#citation)
 
 ## Repository layout
@@ -28,12 +28,10 @@ release/HiPolicy/
   policy/hipolicy_compat/               # Benchmark-specific datasets and trainers
   benchmarks/robotwin_v1/               # V1 simulation, tasks and data tools
   benchmarks/robotwin_v2/               # V2 simulation, tasks and data tools
-  configs/                             # Four active 14D profiles and historical references
+  configs/                             # Four active 14D training profiles
   execution/                           # CLI, checkpoint loading and entropy selection
-  scripts/                             # Setup helpers and verification tools
+  scripts/                             # CLI, environment and asset helpers
   requirements/                        # Separate benchmark dependency sets
-  tests/                               # CPU checks and synthetic fixtures
-  docs/                                # Machine-readable provenance and validation records
   licenses/                            # Upstream license texts
 ```
 
@@ -45,7 +43,6 @@ one benchmark per process and use a separate environment for each benchmark.
 
 Use Linux, Python 3.8, an NVIDIA GPU, a compatible CUDA 12.1 toolchain, Vulkan and
 FFmpeg for simulation. Check `nvidia-smi` and `vulkaninfo` before proceeding.
-CPU checks do not require SAPIEN or downloaded simulation assets.
 
 Use the **corresponding RoboTwin version's official setup instructions** for the
 system, simulator and extension prerequisites:
@@ -92,13 +89,11 @@ RoboTwin V1 source. It installs the Python package `pytorch3d`, which provides
 mkdir -p third_party
 git clone --branch RoboTwin-1.0 https://github.com/RoboTwin-Platform/RoboTwin.git third_party/robotwin-v1
 git -C third_party/robotwin-v1 checkout 65a6f5bb74794ba193c6bf17d8eae3b74fc2df70
-ln -s robotwin-v1/third_party/pytorch3d_simplified third_party/pytorch3d_simplified
-python -m pip install -e third_party/pytorch3d_simplified --no-build-isolation
+python -m pip install -e third_party/robotwin-v1/third_party/pytorch3d_simplified --no-build-isolation
 ```
 
-The relative symlink also lets `scripts/record_environment.py` record the source
-revision. This is a publicly available, fixed source revision; the exact revision
-installed in the original experiments has not been recovered. V1 RGB collection
+This is a publicly available, fixed source revision; the exact revision installed
+in the original experiments has not been recovered. V1 RGB collection
 and evaluation also use the shared simulator's point-cloud utilities, so this
 extension is not only needed by DP3. Training RGB policies from existing processed
 data does not require loading the simulator.
@@ -116,14 +111,8 @@ python -m pip install -e benchmarks/robotwin_v2/envs/curobo --no-build-isolation
 The original V2 PyTorch3D/cuRobo commits and complete environment exports are not
 available. These commands preserve the supplied setup guidance; they are not a
 verified dependency lock. Check resolved revisions and build compatibility against
-the corresponding official setup, then record the environment:
-
-```bash
-python scripts/record_environment.py --output outputs/environment.json
-```
-
-The complete Linux dependency set and GPU simulation still require validation.
-Do not infer exact paper-environment equivalence from successful package installation.
+the corresponding official setup. The complete Linux dependency set and GPU
+simulation still require validation.
 
 ## Download assets and check rendering
 
@@ -233,8 +222,8 @@ its `sample` target and 64D timestep embedding for checkpoint compatibility.
 The paper's summarized epsilon/128 settings do not override that architecture.
 EMA, warmup, conditioning, losses and clipping retain their benchmark-specific
 settings: V1 DP keeps EMA off and warmup 8,000; the other profiles keep EMA on
-and warmup 500. V1 DP data loading and gradient synchronization have been
-corrected as described under [validation](#validation-and-reproduction).
+and warmup 500. All four released ALOHA routes use 14D actions and state; 16D
+checkpoints are not supported.
 
 Use `--set key=value` for explicit experimental overrides, such as
 `--set training.num_epochs=2`. Runs save `resolved_config.yaml`. Resume with
@@ -246,6 +235,12 @@ machine, while optimizer state and epoch/step counters retain their loading rule
 Only V1 DP supports multiple GPUs: use `--gpus 0,1`. Its nominal effective batch
 is `128 × world_size × gradient_accumulate_every`. Use one GPU for the other
 three routes. Changing GPU count or effective batch defines a new experiment.
+
+V1 DP samples data before creating independently owned batch tensors, preventing
+stale zero-filled buffers or changes to previous batches. Its distributed loss
+calculation enters DDP's forward path for gradient synchronization. Parameter
+names, loss computation, optimizer settings, compilation-mode selection and
+checkpoint layout remain compatible.
 
 ## Evaluation and entropy guidance
 
@@ -288,94 +283,10 @@ arguments and videos are saved under `evaluation/eg_on` or `evaluation/eg_off`
 inside the run directory. Valid-seed filtering is retained; evaluation starts
 from `100000 * (1 + seed)`.
 
-## Validation and reproduction
+## Short trial run
 
-### Completed CPU checks
-
-The latest complete CPU suite passes **20 tests**, covering four-route data
-conversion, RGB order and temporal alignment, no-overwrite and retry behavior,
-configuration composition, working-directory independence, entropy boundaries,
-100-candidate sampling interfaces, strict checkpoint loading and relocated resume.
-Synthetic checkpoints use compact models, not the authors' trained weights.
-
-V1 DP now returns independently sampled batches instead of stale zero-filled
-float/pinned buffers. Real temporary Zarr tests cover full/small batches, boundary
-padding and one/two-worker prefetch. Its training loss now enters DDP's public
-forward path. Two CPU/Gloo processes match a combined-global-batch reference for
-plain, accumulated, compile-wrapped and scaled-gradient runs; checkpoint keys
-remain compatible. Single-process loss calls, validation and compilation-mode
-selection are unchanged. The DDP loss adapter uses a PyTorch 2.4.1 internal hook;
-reassess it and rerun distributed tests when upgrading PyTorch.
-
-```bash
-python -m unittest discover -s tests -p 'test_*.py' -v
-python -m unittest discover -s tests -p 'test_v1_*.py' -v
-python scripts/check_computation.py
-```
-
-Original release preparation also compared full-size architectures and numerical
-outputs for all four routes. State keys/shapes, buffers and module types matched;
-fixed-input actions, losses, gradient hashes and one AdamW update matched exactly
-(`rtol=0`, `atol=0`). These historical comparisons used original scheduler/optimizer
-settings, synthetic batches of two, identity normalizers and isolated subprocesses.
-They do not establish trained-task performance or equivalence of corrected DDP
-training with the original faulty synchronization behavior.
-
-The [computation manifest](release/HiPolicy/docs/computation_manifest.json) retains
-63 original body fingerprints and one explicitly corrected V1 DP training-loop
-fingerprint alongside its original hash. Checkpoint I/O is excluded because paths
-were deliberately changed. Comments, whitespace and docstrings do not affect the
-AST checks. The [source manifest](release/HiPolicy/docs/source_manifest.json) records
-the original packaging snapshot, including historical paths; the
-[validation summary](release/HiPolicy/docs/validation_summary.json) records the
-four earlier CPU numerical comparisons.
-
-Local validation used macOS/Python 3.9, PyTorch 2.4.1, torchvision 0.19.1,
-Hydra 1.2.0, OmegaConf 2.2.3, diffusers 0.11.1 and Zarr 2.12.0. Original packaging
-checks used NumPy 1.23.5; recent V1 regressions used NumPy 1.26.4. Available macOS
-wheels used numba 0.60.0 and numcodecs 0.12.1. These CPU-test substitutions do not
-change the Linux release requirements or validate the complete Linux environment.
-
-### CPU/GPU parity and checkpoint checks
-
-The historical original trees remain in commit `28c0f8a`. From the release root,
-extract both trees into a separate directory for optional comparisons:
-
-```bash
-mkdir -p outputs/original-source
-git -C ../.. archive 28c0f8a RoboTwin-V1 RoboTwin-V2 | tar -x -C outputs/original-source
-ORIGINAL_ROOT="$PWD/outputs/original-source"
-```
-
-The directory supplied as `ORIGINAL_ROOT` must contain both `RoboTwin-V1/` and
-`RoboTwin-V2/`. In the matching environment, run:
-
-```bash
-python scripts/verify_parity.py --original-root "$ORIGINAL_ROOT" \
-  --benchmark robotwin_v1 --policy dp --mode numerical --device cpu \
-  --output outputs/parity/cpu-v1-dp
-
-bash scripts/verify_gpu.sh "$ORIGINAL_ROOT" robotwin_v1 dp  outputs/parity/v1-dp
-bash scripts/verify_gpu.sh "$ORIGINAL_ROOT" robotwin_v1 dp3 outputs/parity/v1-dp3
-bash scripts/verify_gpu.sh "$ORIGINAL_ROOT" robotwin_v2 dp  outputs/parity/v2-dp
-bash scripts/verify_gpu.sh "$ORIGINAL_ROOT" robotwin_v2 dp3 outputs/parity/v2-dp3
-
-python scripts/check_checkpoint.py --benchmark "$BENCHMARK" --checkpoint "$CHECKPOINT"
-```
-
-Repeat CPU/checkpoint checks for the other benchmark/policy combinations using
-compatible files. Add `--device cpu` for checkpoint checks on CPU; the default is
-`cuda:0`. Full-size DP3 and AdamW require several GB of memory; the
-historical CPU run used a 16 GiB Mac. Checkpoint checks perform synthetic inference
-with entropy guidance off/on, not a manipulation-success evaluation. These checks
-separate model computation from full training, EMA/scheduler evolution and
-multi-GPU behavior.
-
-### Linux simulation and training smoke test
-
-For each of the four routes, render, collect and convert a small dataset in
-separate smoke-test data/output roots. Set `COMMON` to the actual demonstration
-count and matching task setting, then run:
+Before a full run, use a small collected dataset and separate data/output roots.
+Set `COMMON` to the actual demonstration count and matching task setting, then run:
 
 ```bash
 python scripts/hipolicy.py train "${COMMON[@]}" \
@@ -385,16 +296,10 @@ python scripts/hipolicy.py train "${COMMON[@]}" \
 
 Evaluate the generated `1.ckpt` with `--eval-episodes 1`, with and without
 `--entropy-guidance`. Check videos, resolved configuration, checkpoint loading
-and episode completion. Restore published settings for paper runs.
+and episode completion. Restore published settings for full experiments.
 
-Still unverified: the full Linux installation, CUDA numerical parity and pinned
-memory, CUDA AMP/NCCL, renderer/collection/training/evaluation smoke runs, real
-experiment checkpoint/data comparisons and paper-scale reproduction. Exact original
-environment exports and extension revisions also remain incomplete. Before claiming
-reproduction, run the intended matrix with 100 demonstrations and 100 evaluation
-episodes and record task setting, seed, checkpoint, entropy mode, success counts,
-configuration, environment, assets and GPU. This release asserts no reproduced
-success-rate values.
+CPU data-loading and distributed-gradient checks have passed. Full Linux GPU
+installation, simulation, training and paper-scale reproduction remain unverified.
 
 ## Troubleshooting
 
@@ -412,23 +317,6 @@ success-rate values.
   size or candidate count changes the experiment; released entropy guidance uses
   100 candidates.
 
-## Release provenance and historical configuration
-
-Packaging retains network definitions, encoders, conditioning, temporal sampling,
-normalizers, prediction targets, losses and benchmark-specific settings. It adds a
-working-directory-independent CLI, explicit checkpoint/data/output paths, offline
-logging, asset/patch helpers, transactional conversion and strict resume checks.
-V1 DP's batch-storage and DDP-loss corrections are intentional changes to the
-original trainer. The release also standardizes DP/DP3 training defaults and the
-optional global entropy-guided selector described above.
-
-The former top-level RoboTwin working trees were removed from the current checkout;
-commit `28c0f8a` preserves them for provenance and comparison. The files in
-[`configs/reference/`](release/HiPolicy/configs/reference/) retain the historical
-16D configuration as supplied. Its matching code/checkpoint provenance is unknown;
-it is not an active CLI route. Released ALOHA routes are 14D; no architecture or
-temporal-sampling change was made to run the historical 16D configuration.
-
 ## Licenses and acknowledgments
 
 This release includes source from RoboTwin V1/V2, Diffusion Policy and 3D Diffusion
@@ -443,21 +331,14 @@ license texts are retained:
 | [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy) | Copyright (c) 2024 Yanjie Ze | [3D-Diffusion-Policy.txt](release/HiPolicy/licenses/3D-Diffusion-Policy.txt) |
 
 External datasets, assets, PyTorch3D and cuRobo are downloaded separately and retain
-their own terms and attribution. Source manifests preserve historical file
-provenance; machine-readable records are not additional license grants.
+their own terms and attribution.
 
 ## Contributing
 
-Use four-space Python indentation and `snake_case`, following nearby code. Preserve
-dynamically loaded task names, checkpoint parameter names and benchmark-specific
-behavior unless a change explicitly requires otherwise. Keep YAML keys consistent
-with their consumers, and prefer configured paths over machine-specific paths.
-
-Run checks appropriate to the change and distinguish CPU checks from GPU training
-or paper reproduction. For policy changes, record benchmark, policy, task, seed,
-configuration and checkpoint. Use concise imperative commit subjects and explain
-behavior changes and validation in pull requests. Preserve unrelated local work
-and historical provenance records. Retain upstream copyright and license texts.
+Follow nearby Python style, preserve dynamic task names and checkpoint parameter
+names, and keep configuration keys consistent with their consumers. Check changes
+in the relevant benchmark and distinguish CPU checks from GPU training. Retain
+upstream copyright and license texts.
 
 Logs default to offline mode. Do not commit credentials, generated data, checkpoints,
 local environment exports, downloaded assets or generated absolute paths.

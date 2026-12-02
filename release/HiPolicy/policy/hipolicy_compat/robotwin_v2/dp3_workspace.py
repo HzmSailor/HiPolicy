@@ -1,5 +1,4 @@
 import os, sys
-import pdb
 import hydra
 import torch
 import dill
@@ -30,7 +29,7 @@ from diffusion_policy_3d.common.pytorch_util import dict_apply, optimizer_to
 from diffusion_policy_3d.model.diffusion.ema_model import EMAModel
 from diffusion_policy_3d.model.common.lr_scheduler import get_scheduler
 
-import pdb, random
+import random
 
 OmegaConf.register_new_resolver("eval", eval, replace=True)
 

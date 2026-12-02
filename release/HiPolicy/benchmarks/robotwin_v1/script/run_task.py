@@ -4,7 +4,6 @@ sys.path.append('./')
 
 import sapien.core as sapien
 from collections import OrderedDict
-import pdb
 from envs import *
 import yaml
 import importlib
@@ -170,6 +169,6 @@ def run(Demo_class, args):
 
             
 if __name__ == "__main__":
-    from test_render import Sapien_TEST
+    from render_check import Sapien_TEST
     Sapien_TEST()
     main()

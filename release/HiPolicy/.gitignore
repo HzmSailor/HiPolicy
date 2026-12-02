@@ -4,7 +4,6 @@ __pycache__/
 .DS_Store
 .env
 .env.*
-!.env.example
 .venv/
 build/
 dist/
@@ -30,7 +29,6 @@ wandb/
 /benchmarks/robotwin_v1/data/
 /benchmarks/robotwin_v1/eval_video/
 /benchmarks/robotwin_v2/assets/*
-!/benchmarks/robotwin_v2/assets/_download.py
 /benchmarks/robotwin_v2/envs/curobo/
 /benchmarks/robotwin_v2/data/
 /third_party/

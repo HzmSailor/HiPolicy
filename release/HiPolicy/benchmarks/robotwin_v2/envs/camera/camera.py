@@ -1,6 +1,5 @@
 import sapien.core as sapien
 import numpy as np
-import pdb
 from PIL import Image, ImageColor
 import open3d as o3d
 import json

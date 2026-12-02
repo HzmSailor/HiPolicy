@@ -17,7 +17,6 @@ import yaml
 from datetime import datetime
 import importlib
 import argparse
-import pdb
 
 from generate_episode_instructions import *
 
@@ -357,7 +356,7 @@ def parse_args_and_config():
 
 
 if __name__ == "__main__":
-    from test_render import Sapien_TEST
+    from render_check import Sapien_TEST
     Sapien_TEST()
 
     usr_args = parse_args_and_config()

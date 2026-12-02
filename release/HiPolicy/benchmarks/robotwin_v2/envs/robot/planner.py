@@ -1,7 +1,6 @@
 import mplib.planner
 import mplib
 import numpy as np
-import pdb
 import traceback
 import numpy as np
 import toppra as ta

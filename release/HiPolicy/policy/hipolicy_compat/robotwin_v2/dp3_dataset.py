@@ -14,7 +14,6 @@ from diffusion_policy_3d.model.common.normalizer import (
     SingleFieldLinearNormalizer,
 )
 from diffusion_policy_3d.dataset.base_dataset import BaseDataset
-import pdb
 
 
 class RobotDataset(BaseDataset):

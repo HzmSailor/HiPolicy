@@ -4,7 +4,6 @@ from sapien.utils.viewer import Viewer
 import mplib
 import numpy as np
 import gymnasium as gym
-import pdb
 import numpy as np
 from PIL import Image, ImageColor
 import toppra as ta
