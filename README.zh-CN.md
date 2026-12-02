@@ -24,7 +24,6 @@ configs/                      # 四条 14 维训练配置
 execution/                    # 命令行、检查点加载与熵引导执行
 scripts/                      # 命令行入口、环境与资产工具
 requirements/                 # 两个基准各自的依赖列表
-licenses/                     # 上游项目的完整许可证文本
 ```
 
 DP 对两个基准原本不同的计算保留显式分支，包括 ImageNet 常量缓冲区及损失返回值；DP3 共享同一网络实现。每个进程只运行一个基准，并为 V1、V2 分别建立环境。
@@ -236,14 +235,14 @@ CPU 数据读取和分布式梯度检查已通过；完整 Linux GPU 安装、�
 
 ## 许可证与致谢
 
-本发布保留 [MIT 许可证](release/HiPolicy/LICENSE)。使用的上游代码及完整许可文本如下：
+HiPolicy 采用 [MIT 许可证](release/HiPolicy/LICENSE)。本发布包含以下上游项目的代码，并保留其版权声明；四个项目共用的 MIT 授权及免责声明正文见 LICENSE：
 
 | 上游项目 | 版权方 | 许可文本 |
 | --- | --- | --- |
-| [RoboTwin V1](https://github.com/RoboTwin-Platform/RoboTwin) | Copyright (c) 2024 Tianxing Chen（陈天行） | [RoboTwin-V1.txt](release/HiPolicy/licenses/RoboTwin-V1.txt) |
-| [RoboTwin V2](https://github.com/RoboTwin-Platform/RoboTwin) | Copyright (c) 2025 Tianxing Chen（陈天行） | [RoboTwin-V2.txt](release/HiPolicy/licenses/RoboTwin-V2.txt) |
-| [Diffusion Policy](https://github.com/real-stanford/diffusion_policy) | Copyright (c) 2023 Columbia Artificial Intelligence and Robotics Lab | [Diffusion-Policy.txt](release/HiPolicy/licenses/Diffusion-Policy.txt) |
-| [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy) | Copyright (c) 2024 Yanjie Ze | [3D-Diffusion-Policy.txt](release/HiPolicy/licenses/3D-Diffusion-Policy.txt) |
+| [RoboTwin V1](https://github.com/RoboTwin-Platform/RoboTwin) | Copyright (c) 2024 Tianxing Chen (陈天行) | [MIT](release/HiPolicy/LICENSE) |
+| [RoboTwin V2](https://github.com/RoboTwin-Platform/RoboTwin) | Copyright (c) 2025 Tianxing Chen (陈天行) | [MIT](release/HiPolicy/LICENSE) |
+| [Diffusion Policy](https://github.com/real-stanford/diffusion_policy) | Copyright (c) 2023 Columbia Artificial Intelligence and Robotics Lab | [MIT](release/HiPolicy/LICENSE) |
+| [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy) | Copyright (c) 2024 Yanjie Ze | [MIT](release/HiPolicy/LICENSE) |
 
 另外下载的数据集、仿真资产、PyTorch3D 和 cuRobo 保留各自的上游条款和归属。
 

@@ -32,7 +32,6 @@ release/HiPolicy/
   execution/                           # CLI, checkpoint loading and entropy selection
   scripts/                             # CLI, environment and asset helpers
   requirements/                        # Separate benchmark dependency sets
-  licenses/                            # Upstream license texts
 ```
 
 DP retains explicit benchmark branches where the supplied implementations differ,
@@ -319,16 +318,17 @@ installation, simulation, training and paper-scale reproduction remain unverifie
 
 ## Licenses and acknowledgments
 
+HiPolicy is distributed under the [MIT License](release/HiPolicy/LICENSE).
 This release includes source from RoboTwin V1/V2, Diffusion Policy and 3D Diffusion
-Policy. The existing [MIT LICENSE](release/HiPolicy/LICENSE) and complete upstream
-license texts are retained:
+Policy. Their copyright notices are retained below; all four use the same MIT
+permission and warranty terms provided in LICENSE:
 
 | Source | Copyright holder | License text |
 | --- | --- | --- |
-| [RoboTwin V1](https://github.com/RoboTwin-Platform/RoboTwin) | Copyright (c) 2024 Tianxing Chen (陈天行) | [RoboTwin-V1.txt](release/HiPolicy/licenses/RoboTwin-V1.txt) |
-| [RoboTwin V2](https://github.com/RoboTwin-Platform/RoboTwin) | Copyright (c) 2025 Tianxing Chen (陈天行) | [RoboTwin-V2.txt](release/HiPolicy/licenses/RoboTwin-V2.txt) |
-| [Diffusion Policy](https://github.com/real-stanford/diffusion_policy) | Copyright (c) 2023 Columbia Artificial Intelligence and Robotics Lab | [Diffusion-Policy.txt](release/HiPolicy/licenses/Diffusion-Policy.txt) |
-| [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy) | Copyright (c) 2024 Yanjie Ze | [3D-Diffusion-Policy.txt](release/HiPolicy/licenses/3D-Diffusion-Policy.txt) |
+| [RoboTwin V1](https://github.com/RoboTwin-Platform/RoboTwin) | Copyright (c) 2024 Tianxing Chen (陈天行) | [MIT](release/HiPolicy/LICENSE) |
+| [RoboTwin V2](https://github.com/RoboTwin-Platform/RoboTwin) | Copyright (c) 2025 Tianxing Chen (陈天行) | [MIT](release/HiPolicy/LICENSE) |
+| [Diffusion Policy](https://github.com/real-stanford/diffusion_policy) | Copyright (c) 2023 Columbia Artificial Intelligence and Robotics Lab | [MIT](release/HiPolicy/LICENSE) |
+| [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy) | Copyright (c) 2024 Yanjie Ze | [MIT](release/HiPolicy/LICENSE) |
 
 External datasets, assets, PyTorch3D and cuRobo are downloaded separately and retain
 their own terms and attribution.
