@@ -10,9 +10,7 @@ execution. This repository provides **DP + HiPolicy** for RGB observations and
 [Project page](https://hipolicy.github.io/).
 
 The implementation is in [`release/HiPolicy/`](release/HiPolicy/). All commands below
-run from that directory unless stated otherwise. Real-robot deployment, datasets,
-pretrained checkpoints and the paper PDF are not bundled. Existing trusted
-checkpoints can be supplied for evaluation.
+run from that directory unless stated otherwise.
 
 [Setup](#environment-setup) · [Training](#collect-convert-and-train) ·
 [Evaluation](#evaluation-and-entropy-guidance) · [Short trial run](#short-trial-run) ·
@@ -235,12 +233,6 @@ Only V1 DP supports multiple GPUs: use `--gpus 0,1`. Its nominal effective batch
 is `128 × world_size × gradient_accumulate_every`. Use one GPU for the other
 three routes. Changing GPU count or effective batch defines a new experiment.
 
-V1 DP samples data before creating independently owned batch tensors, preventing
-stale zero-filled buffers or changes to previous batches. Its distributed loss
-calculation enters DDP's forward path for gradient synchronization. Parameter
-names, loss computation, optimizer settings, compilation-mode selection and
-checkpoint layout remain compatible.
-
 ## Evaluation and entropy guidance
 
 Use a real checkpoint file and the benchmark/policy that produced it:
@@ -332,16 +324,6 @@ permission and warranty terms provided in LICENSE:
 
 External datasets, assets, PyTorch3D and cuRobo are downloaded separately and retain
 their own terms and attribution.
-
-## Contributing
-
-Follow nearby Python style, preserve dynamic task names and checkpoint parameter
-names, and keep configuration keys consistent with their consumers. Check changes
-in the relevant benchmark and distinguish CPU checks from GPU training. Retain
-upstream copyright and license texts.
-
-Logs default to offline mode. Do not commit credentials, generated data, checkpoints,
-local environment exports, downloaded assets or generated absolute paths.
 
 ## Citation
 

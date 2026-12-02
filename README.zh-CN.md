@@ -6,7 +6,7 @@
 
 本仓库提供 HiPolicy 的仿真实现，支持 RoboTwin V1、V2 上的 **DP + HiPolicy**（RGB 观测）和 **DP3 + HiPolicy**（点云观测）。[项目主页](https://hipolicy.github.io/)
 
-开源代码位于 [`release/HiPolicy/`](release/HiPolicy/)。实现保留原始网络结构、时间采样、归一化及检查点参数名，并修复了 V1 DP 的批量数据读取和分布式梯度同步。真实机器人部署、数据集、预训练检查点及论文 PDF 不随仓库发布；评估时可提供已有的可信检查点。
+开源代码位于 [`release/HiPolicy/`](release/HiPolicy/)。
 
 [安装](#环境安装) · [训练](#数据采集转换与训练) · [评估](#检查点评估与熵引导执行) · [短流程试运行](#短流程试运行) · [许可证](#许可证与致谢) · [Citation](#citation)
 
@@ -245,12 +245,6 @@ HiPolicy 采用 [MIT 许可证](release/HiPolicy/LICENSE)。本发布包含以�
 | [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy) | Copyright (c) 2024 Yanjie Ze | [MIT](release/HiPolicy/LICENSE) |
 
 另外下载的数据集、仿真资产、PyTorch3D 和 cuRobo 保留各自的上游条款和归属。
-
-## 贡献规范
-
-沿用周围 Python 代码风格，保持动态任务类名和检查点参数名，并确保配置键与使用处一致。在对应基准中检查修改，区分 CPU 检查和 GPU 训练，保留上游版权声明及许可文本。
-
-日志默认离线。不要提交凭据、生成的数据、检查点、环境导出、下载资产或生成的绝对路径。
 
 ## Citation
 
