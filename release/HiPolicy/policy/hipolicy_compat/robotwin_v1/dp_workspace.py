@@ -2,7 +2,8 @@ import os
 import hydra
 import torch
 import torch.distributed as dist
-from torch.nn.parallel import DistributedDataParallel as DDP
+from hipolicy_compat.robotwin_v1.ddp import (
+    LossDistributedDataParallel, compute_training_loss)
 from torch.utils.data.distributed import DistributedSampler
 from omegaconf import OmegaConf
 import pathlib
@@ -117,7 +118,7 @@ class RobotWorkspace(BaseWorkspace):
             # 根据模型大小和GPU数量动态调整bucket大小（更激进的优化）
             bucket_size_mb = max(50, min(128, 32 * self.world_size))
             
-            self.model = DDP(
+            self.model = LossDistributedDataParallel(
                 self.model,
                 device_ids=[self.local_rank],
                 output_device=self.local_rank,
@@ -410,7 +411,7 @@ class RobotWorkspace(BaseWorkspace):
                         try:
                             with ddp_sync_ctx:
                                 with amp.autocast('cuda'):
-                                    loss, gripper_loss = self.policy_model.compute_loss(batch)
+                                    loss, gripper_loss = compute_training_loss(self.model, batch)
                                     # 修复：为了梯度累积，loss需要缩放，但记录时要恢复原始值
                                     loss = loss / grad_acc
                         except Exception as e:
@@ -481,7 +482,7 @@ class RobotWorkspace(BaseWorkspace):
                         compute_start = time.time()
                         try:
                             with ddp_sync_ctx:
-                                loss, gripper_loss = self.policy_model.compute_loss(batch)
+                                loss, gripper_loss = compute_training_loss(self.model, batch)
                                 # 修复：为了梯度累积，loss需要缩放，但记录时要恢复原始值
                                 loss = loss / grad_acc
                         except Exception as e:

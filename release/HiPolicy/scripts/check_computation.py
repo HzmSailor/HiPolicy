@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check executable neural bodies against fingerprints from the original source."""
+"""Check executable bodies against original baselines and documented corrections."""
 import ast
 import copy
 import hashlib
@@ -63,12 +63,15 @@ def check():
     failures = []
     for record in records:
         nodes = body(ROOT / record['release'], record['class'], record['method'], record.get('profile'))
-        if digest(nodes, record.get('kind')) != record['sha256']:
+        expected = record.get('approved_sha256', record['sha256'])
+        if 'approved_sha256' in record and not record.get('change_reason'):
+            raise ValueError(f"Corrected fingerprint requires a reason: {record['release']}")
+        if digest(nodes, record.get('kind')) != expected:
             failures.append(f"{record['release']}:{record['class']}.{record['method']} ({record.get('profile', 'shared')})")
     if failures:
-        raise AssertionError('Original computation changed:\n' + '\n'.join(failures))
+        raise AssertionError('Executable computation fingerprint mismatch:\n' + '\n'.join(failures))
     return len(records)
 
 
 if __name__ == '__main__':
-    print(f'{check()} original computation bodies match (networks, losses and training loops; checkpoint I/O excluded).')
+    print(f'{check()} executable bodies match recorded fingerprints (original baselines and documented corrections; checkpoint I/O excluded).')

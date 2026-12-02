@@ -32,10 +32,14 @@ No simulation assets, SAPIEN runtime or CUDA device were available.
   identity normalizers and fixed random seeds. They do not test trained task
   performance, the approved new sampler defaults, or full-size parallel EG.
   Worker import checks guard against accidentally using the same policy tree.
-- **64 original executable bodies** match their source fingerprints: architecture,
-  encoders, normalization, losses and all four training loops. Checkpoint I/O
-  blocks are excluded from the training-loop fingerprints because their paths
-  were deliberately changed.
+- The original release preparation checked **64 executable bodies** against
+  source fingerprints: architecture, encoders, normalization, losses and all
+  four training loops. Following the V1 DP corrections in `CHANGES.md`, 63 bodies
+  retain their original fingerprints; the V1 DP training loop has an explicit
+  corrected fingerprint alongside its original hash and a change reason.
+  Checkpoint I/O blocks remain excluded because their paths were deliberately
+  changed. This check does not assert that the corrected trainer reproduces the
+  behavior of the original buggy trainer.
 - Editable installation and the installed CLI work from outside the repository.
 - Release-source scans cover private machine paths and the removed service
   endpoint. Original source hashes and Git status confirm the original trees
@@ -47,6 +51,38 @@ test environment uses numcodecs 0.12.1 and numba 0.60.0 wheels; these are **not*
 substituted into the Linux release requirements. The CPU checks are not a
 validation of the complete Linux dependency set.
 
+## V1 DP training regression checks
+
+The data-loading and distributed-loss corrections are covered by real CPU
+execution under PyTorch 2.4.1. The complete CPU unittest suite passes all 20 tests,
+including the existing four-route conversion, sampling and checkpoint checks:
+
+- `tests/test_v1_dataset.py` constructs the actual dataset from temporary Zarr
+  stores. It verifies nonzero RGB/state/action values, 128-sample and smaller
+  batches, episode-boundary padding, independent batch storage, and prefetch
+  through one and two DataLoader workers. Dataset construction no longer needs
+  CUDA pinned-memory allocation; DataLoader handles completed-batch pinning.
+- `tests/test_v1_ddp.py` uses two Gloo processes and the same training-loss entry
+  point as the trainer. Plain, accumulated, compile-wrapped and scaled-gradient
+  runs match a combined-global-batch reference; both ranks retain identical
+  parameters. The tests also check legacy DDP checkpoint keys and strict loading,
+  plus rank-zero-only validation without DDP collectives. Restoring the old
+  direct inner-model training call fails the gradient comparison.
+
+Run these focused checks from the release root:
+
+```bash
+python -m unittest discover -s tests -p 'test_v1_*.py' -v
+```
+
+The local regression environment uses Python 3.9, NumPy 1.26.4, numba 0.60.0 and
+numcodecs 0.12.1 on macOS. These available CPU wheels do not change the published
+Linux requirements. CUDA pinned-memory transfers, CUDA AMP/NCCL and complete
+HiPolicy training still require Linux GPU validation. The loss-forward adapter
+uses the `_run_ddp_forward` hook of the pinned PyTorch 2.4.1 implementation to
+retain checkpoint/module layout and existing compilation behavior; reassess
+that hook and rerun the distributed tests when upgrading PyTorch.
+
 ## Run the local checks
 
 From the release root, in an installed policy environment:
@@ -56,8 +92,9 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 python scripts/check_computation.py
 ```
 
-`docs/computation_manifest.json` fingerprints original executable AST bodies;
-comments, whitespace and docstrings do not affect these checks.
+`docs/computation_manifest.json` fingerprints executable AST bodies, retaining
+original hashes and explicitly documenting approved corrections; comments,
+whitespace and docstrings do not affect these checks.
 `docs/source_manifest.json` records retained source-file provenance and hashes.
 `docs/validation_summary.json` records the four CPU comparison results without
 machine-specific paths. To repeat one full-size CPU comparison:

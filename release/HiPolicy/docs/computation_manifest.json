@@ -485,7 +485,9 @@
     "class": "RobotWorkspace",
     "method": "run",
     "kind": "training",
-    "sha256": "91501f4c392c26b26d7044c436658fc69bdc0cce09d266723ad32cda80355f03"
+    "sha256": "91501f4c392c26b26d7044c436658fc69bdc0cce09d266723ad32cda80355f03",
+    "approved_sha256": "85cbfbf464f03e06d79c45d0261913552e1e3583ae18c88214bfcfee296db55c",
+    "change_reason": "Route V1 DP AMP and FP32 training loss through DDP forward so gradients synchronize; preserve single-process loss computation."
   },
   {
     "source": "RoboTwin-V1/policy/3D-Diffusion-Policy/3D-Diffusion-Policy/train.py",

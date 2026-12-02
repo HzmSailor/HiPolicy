@@ -54,24 +54,6 @@ class RobotImageDataset(BaseImageDataset):
         self.pad_after = pad_after
 
         self.batch_size = batch_size
-        sequence_length = self.sampler.sequence_length
-        
-        # 优化内存分配 - 使用更大的预分配buffer提升性能
-        effective_batch_size = max(batch_size, 128)  # 增加预分配大小以提高效率
-        self.buffers = {
-            k: np.zeros((effective_batch_size, sequence_length, *v.shape[1:]), dtype=v.dtype)
-            for k, v in self.sampler.replay_buffer.items()
-        }
-        
-        # 创建pinned memory缓冲区提升数据传输效率
-        self.buffers_torch = {}
-        for k, v in self.buffers.items():
-            tensor = torch.from_numpy(v)
-            # 优化：先转换为float32再 pin_memory
-            if k == 'head_camera' and v.dtype == np.uint8:
-                tensor = tensor.float().div_(255.0)  # 预先归一化
-            tensor = tensor.pin_memory()
-            self.buffers_torch[k] = tensor
             
         # GPU缓冲区管理
         self._gpu_buffers = {}
@@ -142,31 +124,21 @@ class RobotImageDataset(BaseImageDataset):
             return sample
         elif isinstance(idx, np.ndarray):
             actual_batch_size = len(idx)
-            # 动态分配buffer以匹配实际batch size
-            if actual_batch_size != self.batch_size:
-                temp_buffers = {}
-                for k, v in self.sampler.replay_buffer.items():
-                    temp_buffers[k] = np.zeros((actual_batch_size, self.sampler.sequence_length, *v.shape[1:]), dtype=v.dtype)
-                    batch_sample_sequence(temp_buffers[k], v, self.sampler.indices, idx, self.sampler.sequence_length)
-                
-                # 转换为torch tensor并返回
-                result = {}
-                for k, v in temp_buffers.items():
-                    tensor = torch.from_numpy(v)
-                    if k == 'head_camera' and v.dtype == np.uint8:
-                        tensor = tensor.float().div_(255.0)
-                    result[k] = tensor
-                return result
-            else:
-                # 使用预分配的buffer
-                for k, v in self.sampler.replay_buffer.items():
-                    batch_sample_sequence(self.buffers[k][:actual_batch_size], v, self.sampler.indices, idx, self.sampler.sequence_length)
-                
-                # 返回对应大小的slice
-                result = {}
-                for k, v in self.buffers_torch.items():
-                    result[k] = v[:actual_batch_size]
-                return result
+            result = {}
+            for k, v in self.sampler.replay_buffer.items():
+                # Each batch owns its storage: subsequent sampling and worker
+                # prefetch must not overwrite tensors already returned.
+                sampled = np.empty(
+                    (actual_batch_size, self.sampler.sequence_length, *v.shape[1:]),
+                    dtype=v.dtype)
+                batch_sample_sequence(
+                    sampled, v, self.sampler.indices, idx, self.sampler.sequence_length)
+                tensor = torch.from_numpy(sampled)
+                if k == 'head_camera' and v.dtype == np.uint8:
+                    tensor = tensor.float().div_(255.0)
+                result[k] = tensor
+            # DataLoader pins the completed batch when pin_memory is enabled.
+            return result
         else:
             raise ValueError(idx)
 

@@ -44,7 +44,9 @@
 
 ## Preserved behavior
 
-No changes to encoder/U-Net/attention definitions, conditioning, temporal sampling,
+The V1 DP data-loading and distributed-loss corrections below are deliberate
+exceptions to preserving the original training implementation. There are no changes
+to encoder/U-Net/attention definitions, conditioning, temporal sampling,
 normalization, prediction targets, loss computation, EMA choices, optimizer update
 ordering, gradient accumulation, or simulator dynamics beyond the approved
 configuration/inference changes above. DP's benchmark-specific executable bodies
@@ -54,6 +56,21 @@ Full-size CPU comparisons also pass for all four routes: fixed-input actions,
 losses, all gradient hashes and one AdamW update match exactly under the original
 scheduler/optimizer settings. These checks use synthetic data and identity
 normalizers, separate from the approved release defaults and EG interface tests.
+
+## V1 DP training corrections
+
+- Batch sampling now creates independent output arrays before converting them
+  to tensors. It no longer returns zero-filled float/pinned tensor copies made
+  before sampling, and later batches cannot overwrite a previously returned batch.
+  DataLoader retains responsibility for pinning batch memory.
+- Distributed training sends loss computation through DDP's public forward
+  path, so its reducer prepares and synchronizes gradients. The loss function,
+  optimizer settings, compilation-mode selection, model parameter names and
+  checkpoint layout are unchanged. Single-process loss calls and validation
+  continue to use the underlying policy directly.
+- The computation manifest retains the original V1 DP training-loop hash and
+  separately records the corrected loop's hash and reason. Other original-body
+  fingerprints remain unchanged; source manifests remain historical provenance.
 
 ## Outstanding external validation
 
