@@ -24,8 +24,6 @@ scripts/                      # 命令行入口、环境与资产工具
 requirements/                 # 两个基准各自的依赖列表
 ```
 
-DP 对两个基准原本不同的计算保留显式分支，包括 ImageNet 常量缓冲区及损失返回值；DP3 共享同一网络实现。每个进程只运行一个基准，并为 V1、V2 分别建立环境。
-
 ## 环境安装
 
 ### 基础环境与版本选择
@@ -138,7 +136,7 @@ data/<benchmark>/<policy>/processed/<task>_<setting>_100.zarr
 outputs/<benchmark>/<policy>/<task>/<setting>/demos100/seed0/checkpoints/<epoch>.ckpt
 ```
 
-其中 `<setting>` 对 V1 为相机型号 `D435`，对 V2 为任务配置。转换器拒绝覆盖已有数据集：先在临时同级目录写入并检查 episode 边界和数组形状，成功后才发布结果；失败可重试，无需删除原始数据。
+其中 `<setting>` 对 V1 为相机型号 `D435`，对 V2 为任务配置。
 
 ## 训练配置
 

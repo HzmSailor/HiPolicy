@@ -30,10 +30,6 @@ scripts/                     # CLI, environment and asset helpers
 requirements/                # Separate benchmark dependency sets
 ```
 
-DP retains explicit benchmark branches where the supplied implementations differ,
-including ImageNet buffers and loss return values. DP3 shares its network. Run
-one benchmark per process and use a separate environment for each benchmark.
-
 ## Environment setup
 
 Use Linux, Python 3.8, an NVIDIA GPU, a compatible CUDA 12.1 toolchain, Vulkan and
@@ -157,10 +153,6 @@ outputs/<benchmark>/<policy>/<task>/<setting>/demos100/seed0/checkpoints/<epoch>
 ```
 
 `<setting>` means the camera (`D435`) for V1 and task configuration for V2.
-Conversion refuses to overwrite an existing dataset. It stages output in a
-sibling temporary directory, validates episode boundaries and array shapes, and
-publishes only after success. Failed conversions can be retried without deleting
-raw data.
 
 ## Training configuration
 
