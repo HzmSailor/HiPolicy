@@ -52,7 +52,7 @@ in the supplied requirements.
 ### Install HiPolicy in the selected environment
 
 ```bash
-git clone https://github.com/HzmSailor/HiPolicy.git
+git clone https://github.com/HiPolicy/HiPolicy.git
 cd HiPolicy
 HIPOLICY_ROOT="$PWD"
 

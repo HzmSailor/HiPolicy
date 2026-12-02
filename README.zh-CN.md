@@ -40,7 +40,7 @@ requirements/                 # 两个基准各自的依赖列表
 先取得代码并进入仓库目录。后续命令均从这里运行：
 
 ```bash
-git clone https://github.com/HzmSailor/HiPolicy.git
+git clone https://github.com/HiPolicy/HiPolicy.git
 cd HiPolicy
 HIPOLICY_ROOT="$PWD"
 
